@@ -40,7 +40,7 @@ import { type CheerioAPI } from "cheerio";
 
 import { genreOptions } from "./genreOptions";
 import { genres } from "./genres";
-import { DOMAIN, type Metadata } from "./models";
+import { DOMAIN, MOBILE_DOMAIN, type Metadata } from "./models";
 import { MangaFoxInterceptor } from "./network";
 import type MangaFoxConfig from "./pbconfig";
 
@@ -614,9 +614,11 @@ export class MangaFoxExtension implements ExtensionImpl<typeof MangaFoxConfig> {
 
       const chapterIdRegex = chapterIdRaw?.match(/\/manga\/[a-zA-Z0-9_]*\/(.*)\//);
 
+      // Path below the manga, e.g. "v01/c001" or "c013.5". The ID keeps only the
+      // chapter part so read progress survives; the mobile reader needs the full path.
+      const chapterPath = chapterIdRegex?.[1];
       let chapterId: string | null = null;
-      if (chapterIdRegex && chapterIdRegex[1])
-        chapterId = chapterIdRegex[1].split("/").pop() ?? null;
+      if (chapterPath) chapterId = chapterPath.split("/").pop() ?? null;
 
       if (!chapterId) continue;
 
@@ -629,6 +631,7 @@ export class MangaFoxExtension implements ExtensionImpl<typeof MangaFoxConfig> {
       chapters.push({
         chapterId: chapterId,
         sourceManga: sourceManga,
+        additionalInfo: chapterPath ? { path: chapterPath } : undefined,
         //title: title,
         langCode: "🇬🇧",
         chapNum: isNaN(chapNum) ? 0 : chapNum,
@@ -676,6 +679,17 @@ export class MangaFoxExtension implements ExtensionImpl<typeof MangaFoxConfig> {
           }
         }
       } else {
+        // The mobile "roll" reader lists every page in one request. The desktop
+        // fallback below needs one chapterfun.ashx request per page, which takes
+        // several seconds, and adds a broken extra page at the end.
+        const rollPages = await this.getRollPages(chapter).catch((e: unknown) => {
+          console.log(`Mobile reader failed for ${chapter.chapterId}: ${String(e)}`);
+          return [];
+        });
+        pages.push(...rollPages);
+      }
+
+      if (!isWebtoon && pages.length === 0) {
         // Handle regular manga format
         const script = $("script:contains(function(p,a,c,k,e,d))").html()?.replace("eval", "");
         if (script) {
@@ -836,6 +850,22 @@ export class MangaFoxExtension implements ExtensionImpl<typeof MangaFoxConfig> {
         `Failed to load chapter: ${error instanceof Error ? error.message : String(error)}`,
       );
     }
+  }
+
+  async getRollPages(chapter: Chapter): Promise<string[]> {
+    const $ = await this.fetchCheerio({
+      url: new URL(MOBILE_DOMAIN)
+        .addPathComponent("roll_manga")
+        .addPathComponent(chapter.sourceManga.mangaId)
+        .addPathComponent(chapter.additionalInfo?.path ?? chapter.chapterId)
+        .addPathComponent("1.html")
+        .toString(),
+      method: "GET",
+    });
+    return $("img.reader-page")
+      .toArray()
+      .map((img) => toHttps($(img).attr("data-original")))
+      .filter((url) => url !== "");
   }
 
   async fetchCheerio(request: Request): Promise<CheerioAPI> {

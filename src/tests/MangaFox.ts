@@ -22,5 +22,23 @@ export async function runTests(logger: TestLogger) {
     expect(manga.mangaInfo.thumbnailUrl).to.match(/^https:\/\//);
   });
 
+  suite.test("chapter pages come from the mobile reader", async () => {
+    const manga = await MangaFox.getMangaDetails("only_sense_online");
+    const chapters = await MangaFox.getChapters(manga);
+    const chapter = chapters.find((c) => c.additionalInfo?.path?.includes("/"));
+    expect(chapter, "a chapter with a volume in its path").to.exist;
+    const roll = await MangaFox.getRollPages(chapter!);
+    expect(roll).not.be.empty;
+    const details = await MangaFox.getChapterDetails(chapter!);
+    expect("pages" in details && details.pages).to.deep.equal(roll);
+  });
+
+  suite.test("webtoon chapters still load", async () => {
+    const manga = await MangaFox.getMangaDetails("tower_of_god");
+    const [latest] = await MangaFox.getChapters(manga);
+    const details = await MangaFox.getChapterDetails(latest!);
+    expect("pages" in details && details.pages.length).to.be.greaterThan(1);
+  });
+
   await suite.run();
 }
