@@ -6,6 +6,7 @@ Personal Paperback 0.9 extensions, forked from [inkdex/general-extensions](https
 
 - [AsuraScans](https://asurascans.com), a 0.9 port of [Ivanmatthew's 0.8 extension](https://github.com/Ivanmatthew/ivans-paperback-extensions)
 - [LNori](https://lnori.com), light novels, from upstream
+- [MangaFox](https://fanfox.net), from upstream, with fixes for iOS loading
 
 Novel sources copied from [kittycatgit/kitty-extensions-0.9](https://github.com/kittycatgit/kitty-extensions-0.9) (GPL-3.0):
 

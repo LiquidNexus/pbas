@@ -8,10 +8,11 @@ A personal fork (`LiquidNexus/pbas`) of [inkdex/general-extensions](https://gith
 
 Extensions in this fork:
 
-| Extension         | Origin                                                                                                                            | Notes                                                                                                                                                        |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `src/AsuraScans/` | Our 0.9 port of [Ivanmatthew's 0.8 extension](https://github.com/Ivanmatthew/ivans-paperback-extensions) (`paperback-0.8` branch) | See [AsuraScans notes](#asurascans-notes)                                                                                                                    |
-| `src/LNori/`      | Copied unchanged from upstream                                                                                                    | Light novels: `contentType: "novel"` and `type: "html"` chapters. Inkdex's registry ships the same extension ID, so only install it from one repo in the app |
+| Extension         | Origin                                                                                                                            | Notes                                                                                                                                                                                   |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/AsuraScans/` | Our 0.9 port of [Ivanmatthew's 0.8 extension](https://github.com/Ivanmatthew/ivans-paperback-extensions) (`paperback-0.8` branch) | See [AsuraScans notes](#asurascans-notes)                                                                                                                                               |
+| `src/LNori/`      | Copied unchanged from upstream                                                                                                    | Light novels: `contentType: "novel"` and `type: "html"` chapters. Inkdex's registry ships the same extension ID, so only install it from one repo in the app                            |
+| `src/MangaFox/`   | Copied from upstream, then fixed                                                                                                  | fanfox 301s any URL without a trailing slash to `http://`, which iOS ATS blocks, so every page URL must end in `/` or `.html`. Covers come as `http://` and are upgraded with `toHttps` |
 
 All other upstream extensions were removed on purpose. Don't restore them unless asked.
 
